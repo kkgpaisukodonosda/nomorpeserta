@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Festival PAI 2026 Kecamatan Sukodono</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+* { box-sizing: border-box; }
+.card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 768px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .card-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; } }
+.contest-card {
+  background: linear-gradient(135deg, #166534, #15803d);
+  border-radius: 10px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+  min-height: 140px;
+}
+.contest-card:hover { transform: translateY(-2px); }
+.num-display {
+  font-family: 'Righteous', cursive;
+  font-size: 28px;
+  color: #fff;
+  background: rgba(0,0,0,0.25);
+  border-radius: 8px;
+  width: 50px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.btn-ctrl {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.btn-ctrl:hover { background: rgba(255,255,255,0.4); }
+.pw-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+}
+.pw-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  width: 280px;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+}
+.toast-msg {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #dc2626; color: #fff; padding: 8px 20px; border-radius: 8px;
+  font-family: 'Nunito', sans-serif; font-size: 13px; z-index: 100;
+  animation: fadeOut 2s forwards;
+}
+@keyframes fadeOut { 0%,70%{opacity:1} 100%{opacity:0} }
+.icon-wrap { width: 28px; height: 28px; }
+.icon-wrap svg { width: 100%; height: 100%; stroke: #fff; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full" style="margin:0; background: linear-gradient(160deg, #052e16 0%, #14532d 50%, #1a4731 100%); font-family: 'Nunito', sans-serif; overflow: auto;">
+  <div id="app" class="h-full w-full" style="padding: 16px; max-width: 700px; margin: 0 auto;">
+   <header style="text-align:center; margin-bottom: 14px;">
+    <div style="font-family:'Righteous',cursive; font-size:20px; color:#4ade80; letter-spacing:1px;">
+     🕌 FESTIVAL PAI 2026 🕌
+    </div>
+    <div id="main-title" style="font-family:'Righteous',cursive; font-size:13px; color:#86efac; margin-top:2px;">
+     KECAMATAN SUKODONO
+    </div>
+   </header>
+   <div class="card-grid" id="card-grid"></div>
+  </div>
+  <div id="pw-modal" class="pw-overlay" style="display:none;">
+   <div class="pw-box">
+    <div id="pw-title" style="font-weight:700; font-size:14px; margin-bottom:10px; color:#166534;"></div><input id="pw-input" type="password" placeholder="Masukkan password" style="width:100%; padding:8px; border:2px solid #86efac; border-radius:8px; font-size:14px; outline:none; margin-bottom:10px; font-family:'Nunito',sans-serif;">
+    <div style="display:flex; gap:8px; justify-content:center;">
+     <button id="pw-cancel" style="padding:6px 16px; border-radius:8px; border:1px solid #ccc; background:#f3f4f6; cursor:pointer; font-family:'Nunito',sans-serif;">Batal</button> <button id="pw-ok" style="padding:6px 16px; border-radius:8px; border:none; background:#166534; color:#fff; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700;">OK</button>
+    </div>
+   </div>
+  </div>
+  <script>
+const contests = [
+  { id: "pildacil_putra", name: "Pildacil Putra", icon: "mic", pw: "aa" },
+  { id: "pildacil_putri", name: "Pildacil Putri", icon: "mic-2", pw: "aa" },
+  { id: "mhq_putra", name: "MHQ Putra", icon: "book-open", pw: "aa" },
+  { id: "mhq_putri", name: "MHQ Putri", icon: "book-open", pw: "aa" },
+  { id: "mtq_putra", name: "MTQ Putra", icon: "music", pw: "aa" },
+  { id: "mtq_putri", name: "MTQ Putri", icon: "music", pw: "aa" },
+  { id: "lcc", name: "LCC", icon: "brain", pw: "aa" },
+  { id: "banjari", name: "Banjari", icon: "drum", pw: "aa" },
+  { id: "kaligrafi", name: "Kaligrafi", icon: "pen-tool", pw: "aa" },
+  { id: "tartil_putra", name: "Tartilul Qur'an Putra", icon: "book", pw: "aa" },
+  { id: "tartil_putri", name: "Tartilul Qur'an Putri", icon: "book", pw: "aa" },
+  { id: "adzan", name: "Adzan", icon: "volume-2", pw: "aa" },
+];
+
+let numbers = {};
+contests.forEach(c => numbers[c.id] = 0);
+let currentData = [];
+let pendingAction = null;
+let authenticated = {};
+contests.forEach(c => authenticated[c.id] = false);
+
+const grid = document.getElementById('card-grid');
+const modal = document.getElementById('pw-modal');
+const pwInput = document.getElementById('pw-input');
+const pwTitle = document.getElementById('pw-title');
+
+// Build cards
+contests.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'contest-card';
+  card.id = 'card-' + c.id;
+  card.innerHTML = `
+    <div class="icon-wrap"><i data-lucide="${c.icon}"></i></div>
+    <div style="color:#bbf7d0;font-size:10px;font-weight:700;text-align:center;line-height:1.2;min-height:22px;">${c.name}</div>
+    <div class="num-display" id="num-${c.id}">0</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn-ctrl" data-id="${c.id}" data-dir="-1">−</button>
+      <button class="btn-ctrl" data-id="${c.id}" data-dir="1">+</button>
+    </div>`;
+  grid.appendChild(card);
+});
+
+lucide.createIcons();
+
+// Button clicks
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('.btn-ctrl');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const dir = parseInt(btn.dataset.dir);
+  
+  if (!authenticated[id]) {
+    pendingAction = { id, dir };
+    const c = contests.find(x => x.id === id);
+    pwTitle.textContent = c.name + ' - Verifikasi Password';
+    pwInput.value = '';
+    pwInput.placeholder = 'Masukkan password';
+    modal.style.display = 'flex';
+    pwInput.focus();
+  } else {
+    updateNumber(id, dir);
+  }
+});
+
+function updateNumber(id, dir) {
+  const newNum = Math.max(0, numbers[id] + dir);
+  if (newNum === numbers[id] && dir < 0) return;
+  
+  saveNumber(id, newNum);
+}
+
+async function saveNumber(id, newNum) {
+  numbers[id] = newNum;
+  document.getElementById('num-' + id).textContent = newNum;
+  
+  const existing = currentData.find(d => d.contest_id === id);
+  if (existing) {
+    const updated = { ...existing, number: newNum };
+    const r = await window.dataSdk.update(updated);
+    if (!r.isOk) showToast('Gagal menyimpan');
+  } else {
+    if (currentData.length >= 999) { showToast('Batas data tercapai!'); return; }
+    const r = await window.dataSdk.create({ contest_id: id, number: newNum });
+    if (!r.isOk) showToast('Gagal menyimpan');
+  }
+}
+
+document.getElementById('pw-cancel').onclick = () => { modal.style.display = 'none'; pendingAction = null; };
+
+pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pw-ok').click(); });
+
+document.getElementById('pw-ok').onclick = async () => {
+  if (!pendingAction) return;
+  const c = contests.find(x => x.id === pendingAction.id);
+  if (pwInput.value !== c.pw) {
+    showToast('Password salah!');
+    pwInput.value = '';
+    pwInput.focus();
+    return;
+  }
+  
+  authenticated[pendingAction.id] = true;
+  modal.style.display = 'none';
+  showToast('Verified! Gunakan + dan − untuk mengubah nomor');
+  
+  updateNumber(pendingAction.id, pendingAction.dir);
+  pendingAction = null;
+};
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast-msg';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function updateUI() {
+  contests.forEach(c => {
+    document.getElementById('num-' + c.id).textContent = numbers[c.id];
+  });
+}
+
+// Data SDK
+const dataHandler = {
+  onDataChanged(data) {
+    currentData = data;
+    contests.forEach(c => numbers[c.id] = 0);
+    data.forEach(d => {
+      if (d.contest_id && numbers.hasOwnProperty(d.contest_id)) {
+        numbers[d.contest_id] = d.number || 0;
+      }
+    });
+    updateUI();
+  }
+};
+
+// Element SDK
+const defaultConfig = {
+  main_title: "KECAMATAN SUKODONO",
+  background_color: "#052e16",
+  card_color: "#166534",
+  text_color: "#bbf7d0",
+  accent_color: "#4ade80",
+  num_bg_color: "#000000"
+};
+
+function applyConfig(config) {
+  document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+  document.body.style.background = `linear-gradient(160deg, ${config.background_color || defaultConfig.background_color}, ${config.card_color || defaultConfig.card_color})`;
+  document.querySelectorAll('.contest-card').forEach(card => {
+    card.style.background = `linear-gradient(135deg, ${config.card_color || defaultConfig.card_color}, ${config.accent_color || defaultConfig.accent_color}33)`;
+  });
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.card_color || defaultConfig.card_color, set: v => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: v => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+      { get: () => config.num_bg_color || defaultConfig.num_bg_color, set: v => { config.num_bg_color = v; window.elementSdk.setConfig({ num_bg_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: undefined,
+    fontSizeable: undefined
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["main_title", config.main_title || defaultConfig.main_title]
+  ])
+});
+
+(async () => {
+  const r = await window.dataSdk.init(dataHandler);
+  if (!r.isOk) console.error("Data SDK init failed");
+})();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f96b0e671b9a8d3',t:'MTc3ODM5MjQ4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
